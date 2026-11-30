@@ -76,10 +76,10 @@
 	<p>
 		From your own list, by a fixed rule: titles you finished or are part-way through are used to ask
 		TMDB what is similar, and which of them gets asked about rotates by the day.
-		<strong
-			>There is no artificial intelligence, no machine learning and no profiling involved</strong
-		>, here or anywhere else in the service. Nothing about you is sent to an advertising network or
-		a recommendation broker, and no profile of you is built, sold or shared.
+		<strong>
+			There is no artificial intelligence, no machine learning and no profiling involved
+		</strong>, here or anywhere else in the service. Nothing about you is sent to an advertising
+		network or a recommendation broker, and no profile of you is built, sold or shared.
 	</p>
 
 	<h2>Who else handles it</h2>
