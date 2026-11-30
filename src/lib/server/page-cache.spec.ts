@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
 import { version } from '$app/env';
 import { SESSION_COOKIE } from '#lib/server/auth.js';
-import { cacheSignedOutPages, type PageStore } from './page-cache';
+import type { PageStore } from './edge-cache';
+import { cacheSignedOutPages } from './page-cache';
 
 const TITLE_URL = 'https://example.test/title/movie/inception-27205';
 

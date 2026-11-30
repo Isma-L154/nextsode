@@ -3,12 +3,7 @@ import type { Handle } from '@sveltejs/kit/hooks';
 import { version } from '$app/env';
 import { SESSION_COOKIE } from '#lib/server/auth.js';
 import { resolveCountry } from '#lib/server/country.js';
-
-/** The slice of the Cache API this needs, so tests can supply a fake. */
-export interface PageStore {
-	match(key: Request): Promise<Response | undefined>;
-	put(key: Request, response: Response): Promise<void>;
-}
+import type { PageStore } from '#lib/server/edge-cache.js';
 
 // Six hours: ratings, streaming offers and the next episode change within a
 // day, not within minutes.
