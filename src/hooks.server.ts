@@ -1,6 +1,7 @@
 import { sequence, type Handle } from '@sveltejs/kit/hooks';
 import { closeDb } from '#lib/server/db/index.js';
-import { cacheSignedOutPages, type PageStore } from '#lib/server/page-cache.js';
+import { edgeCache } from '#lib/server/edge-cache.js';
+import { cacheSignedOutPages } from '#lib/server/page-cache.js';
 
 import {
 	SESSION_COOKIE,
@@ -147,13 +148,6 @@ const databaseLifecycle: Handle = async ({ event, resolve }) => {
 		await closeDb(event);
 	}
 };
-
-function edgeCache(): PageStore | undefined {
-	// The DOM CacheStorage type hides the Workers-only default cache.
-	return typeof caches !== 'undefined'
-		? (caches as CacheStorage & { default: PageStore }).default
-		: undefined;
-}
 
 // The redirect runs first: a request to the old host has no business reaching
 // the database, and the response it gets carries no body to protect.
