@@ -12,6 +12,22 @@ import type { MediaResult, MediaType } from '#lib/types.js';
 
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 
+/** TMDB's own code for "the resource you requested could not be found". */
+const NOT_FOUND_CODE = 34;
+
+/** TMDB answered, and what it said is that there is no such title or person. */
+export class TmdbNotFoundError extends Error {}
+
+/**
+ * The status alone is not enough: a 404 from anything in between would turn an
+ * outage into a permanent "does not exist".
+ */
+async function saysNotFound(response: Response): Promise<boolean> {
+	if (response.status !== 404) return false;
+	const body = (await response.json().catch(() => null)) as { status_code?: number } | null;
+	return body?.status_code === NOT_FOUND_CODE;
+}
+
 /** Raw TMDB item. Movies expose `title`/`release_date`; TV uses `name`/`first_air_date`. */
 export interface TmdbRawResult {
 	id: number;
@@ -61,7 +77,8 @@ export async function tmdbFetch<T>(
 	});
 
 	if (!response.ok) {
-		throw new Error(`TMDB request failed with status ${response.status}`);
+		const message = `TMDB request failed with status ${response.status}`;
+		throw (await saysNotFound(response)) ? new TmdbNotFoundError(message) : new Error(message);
 	}
 
 	return response.json() as Promise<T>;

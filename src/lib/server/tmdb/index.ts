@@ -7,6 +7,7 @@
  * Re-exported from here so every existing `#lib/server/tmdb/index.js` import is
  * untouched by the split.
  */
+export { TmdbNotFoundError } from './client';
 export { searchMulti, type SearchResults } from './search';
 export { normalizeSeasonEpisodes, splitSeasons, type SeasonBreakdown } from './seasons';
 export { getDetails } from './details';

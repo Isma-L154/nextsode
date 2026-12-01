@@ -72,6 +72,7 @@ test('a stale or edited slug lands on the canonical URL', async ({ page }) => {
 test('a slug that addresses nothing is a 404, not a blank page', async ({ request }) => {
 	expect((await request.get('/title/movie/not-an-id')).status()).toBe(404);
 	expect((await request.get('/title/person/12345-nope')).status()).toBe(404);
+	expect((await request.get('/title/movie/999999999-nope')).status()).toBe(404);
 });
 
 test('sharing reveals the link when the clipboard is unavailable', async ({ page, context }) => {
