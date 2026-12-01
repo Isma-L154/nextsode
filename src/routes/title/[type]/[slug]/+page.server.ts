@@ -1,5 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
-import { getDetails, getRecommendations } from '#lib/server/tmdb/index.js';
+import { getDetails, getRecommendations, TmdbNotFoundError } from '#lib/server/tmdb/index.js';
 import { relatedTitles } from '#lib/domain/discoverability.js';
 import { enforceRateLimit } from '#lib/server/rate-limit.js';
 import { findSavedEntry, watchlistActions } from '#lib/server/watchlist/index.js';
@@ -39,11 +39,12 @@ export const load: PageServerLoad = async (event) => {
 	// Asked for alongside the details rather than after them. Best-effort: a
 	// failure costs the "More like this" row, never the page.
 	const recommendations = getRecommendations(type, tmdbId).catch((err) => {
-		console.error('TMDB recommendations failed:', err);
+		if (!(err instanceof TmdbNotFoundError)) console.error('TMDB recommendations failed:', err);
 		return [];
 	});
 
 	const details = await getDetails(type, tmdbId, country, null).catch((err) => {
+		if (err instanceof TmdbNotFoundError) error(404, 'Not found');
 		console.error('TMDB details failed:', err);
 		// 502 rather than 404: the title may well exist, and telling a crawler it
 		// does not is a claim that outlives the outage that caused it.
