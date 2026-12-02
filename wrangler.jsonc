@@ -20,7 +20,6 @@
 			"localConnectionString": "postgres://nextsode_app:nextsode_app_test@127.0.0.1:54363/postgres"
 		}
 	],
-	"main": ".svelte-kit/cloudflare/_worker.js",
 	"assets": {
 		"binding": "ASSETS",
 		"directory": ".svelte-kit/cloudflare",
