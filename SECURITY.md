@@ -26,6 +26,6 @@ Gitleaks checks committed secrets, semgrep checks vulnerable code patterns, osv-
 
 ## Dependency advisories
 
-- minimatch: overridden to `^11.0.1` for GHSA-g3hv-75wg-m249 because ESLint and typescript-eslint still depend on `^10`; remove the override once both depend on minimatch `>=11.0.1`.
+- minimatch: overridden to `^11.0.8` for GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 because ESLint and typescript-eslint still depend on `^10`; remove the override once both depend on minimatch `>=11.0.1`.
 - ws: overridden to `^8.23.0` for GHSA-37g9-w4hg-h9qr because miniflare pins 8.21.0; remove the override once miniflare depends on ws `>=8.23.0`.
 - deepmerge: GHSA-gcqx-w48m-w2h4 has no patched release. It is not exploitable here because only vite-plugin-svelte uses it to merge configuration objects from this repository, never attacker input. Ignored in `osv-scanner.toml` until 2027-02-07; sveltejs/vite-plugin-svelte#1415 removes the dependency.
