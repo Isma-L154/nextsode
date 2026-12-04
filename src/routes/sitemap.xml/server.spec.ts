@@ -50,7 +50,7 @@ describe('sitemap.xml', () => {
 
 	afterEach(() => vi.restoreAllMocks());
 
-	it('lists the static pages, trending and each trending title’s related row, once each', async () => {
+	it('lists the home page, trending and each trending title’s related row, once each', async () => {
 		tmdb.getTrending.mockResolvedValue({
 			results: [title(1, 'Dune'), title(2, 'Alien')],
 			page: 1,
@@ -65,8 +65,6 @@ describe('sitemap.xml', () => {
 
 		expect(urls).toEqual([
 			'https://nextsode.test/',
-			'https://nextsode.test/terms',
-			'https://nextsode.test/privacy',
 			'https://nextsode.test/title/movie/1-dune',
 			'https://nextsode.test/title/movie/2-alien',
 			'https://nextsode.test/title/movie/3-arrival'
@@ -74,18 +72,11 @@ describe('sitemap.xml', () => {
 		expect(new Set(urls).size).toBe(urls.length);
 	});
 
-	it('dates only the pages whose last change is known', async () => {
+	it('dates no page, since nothing records when one changes', async () => {
 		tmdb.getTrending.mockResolvedValue({ results: [title(1, 'Dune')], page: 1, hasMore: false });
 		tmdb.getRecommendations.mockResolvedValue([]);
 
-		const entries = (await sitemap()).split('<url>').slice(1);
-		const dated = entries.filter((entry) => entry.includes('<lastmod>'));
-
-		expect(entries).toHaveLength(4);
-		expect(dated.flatMap(locs)).toEqual([
-			'https://nextsode.test/terms',
-			'https://nextsode.test/privacy'
-		]);
+		expect(await sitemap()).not.toContain('<lastmod>');
 	});
 
 	it('leaves out thin titles, whose pages are noindex', async () => {
@@ -99,7 +90,7 @@ describe('sitemap.xml', () => {
 		expect(await sitemap()).not.toContain('4-nothing');
 	});
 
-	it('keeps the static pages and the other rows when TMDB fails', async () => {
+	it('keeps the home page and the other rows when TMDB fails', async () => {
 		tmdb.getTrending.mockResolvedValue({
 			results: [title(1, 'Dune'), title(2, 'Alien')],
 			page: 1,
@@ -114,11 +105,7 @@ describe('sitemap.xml', () => {
 		expect(locs(await sitemap())).toContain('https://nextsode.test/title/movie/3-arrival');
 
 		tmdb.getTrending.mockRejectedValue(new Error('TMDB down'));
-		expect(locs(await sitemap())).toEqual([
-			'https://nextsode.test/',
-			'https://nextsode.test/terms',
-			'https://nextsode.test/privacy'
-		]);
+		expect(locs(await sitemap())).toEqual(['https://nextsode.test/']);
 	});
 
 	describe('edge cache', () => {

@@ -8,8 +8,8 @@ import type { MediaResult } from '#lib/types.js';
 import type { RequestHandler } from './$types';
 
 /**
- * The public surface: the home page, the two legal ones, and the titles a
- * crawler can actually reach by following links.
+ * The public surface: the home page and the titles a crawler can actually reach
+ * by following links.
  *
  * Not every title — there are a million of them, and a sitemap URL that no page
  * links to is one Google leaves unknown. So it lists the first page of trending,
@@ -19,18 +19,17 @@ import type { RequestHandler } from './$types';
  *
  * Everything still private (a list), a redirect (sign-in) or a proxy (the API)
  * stays out: listing those would spend crawl budget to have each one rejected.
+ * So do the legal pages: Google crawls them and declines to index them, so
+ * listing them only fills Search Console's "Crawled - currently not indexed".
+ * The footer still links to them.
  *
  * Built from the request origin so a move to a custom domain needs no edit here.
  */
 const CACHE_CONTROL = 'public, max-age=3600, s-maxage=86400';
 
-/** When the legal pages last changed: the date each one states at its top. */
-const LEGAL_UPDATED = '2026-09-20';
-
-/** Path, when it last changed if known, how often to re-read it, and its weight. */
+/** Path, how often to re-read it, and its weight. */
 interface Entry {
 	path: string;
-	lastmod?: string;
 	changefreq: string;
 	priority: string;
 }
@@ -66,25 +65,20 @@ async function reachableTitles(): Promise<{ titles: MediaResult[]; complete: boo
 }
 
 function render(origin: string, titles: MediaResult[]): string {
-	// No `lastmod` where nothing records a change: a date that moves every day
-	// teaches Google to ignore them all.
-	const pages: Entry[] = [
-		{ path: '/', changefreq: 'daily', priority: '1.0' },
-		{ path: '/terms', lastmod: LEGAL_UPDATED, changefreq: 'yearly', priority: '0.3' },
-		{ path: '/privacy', lastmod: LEGAL_UPDATED, changefreq: 'yearly', priority: '0.3' }
-	];
+	// No `lastmod`: nothing records when these pages change, and a date that moves
+	// every day teaches Google to ignore them all.
+	const home: Entry = { path: '/', changefreq: 'daily', priority: '1.0' };
 	const titleEntries: Entry[] = titles.map((item) => ({
 		path: titlePath(item),
 		changefreq: 'weekly',
 		priority: '0.6'
 	}));
 
-	const entries = uniqueBy([...pages, ...titleEntries], (entry) => entry.path)
-		.map(({ path, lastmod, changefreq, priority }) =>
+	const entries = uniqueBy([home, ...titleEntries], (entry) => entry.path)
+		.map(({ path, changefreq, priority }) =>
 			[
 				'	<url>',
 				`		<loc>${origin}${path}</loc>`,
-				...(lastmod ? [`		<lastmod>${lastmod}</lastmod>`] : []),
 				`		<changefreq>${changefreq}</changefreq>`,
 				`		<priority>${priority}</priority>`,
 				'	</url>'
