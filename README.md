@@ -117,10 +117,10 @@ file and re-running the script is how it changes. The README banner,
 
 `npm run gen` regenerates `worker-configuration.d.ts` from the bindings in
 `wrangler.jsonc`. Run it when you add or change a binding, and commit the
-result. Run it on a clean tree: `wrangler types` adds an extra `GlobalProps`
-interface pointing at the built worker when `.svelte-kit/cloudflare/_worker.js`
-happens to exist, so regenerating after a build produces a file that differs
-from the one CI generates.
+result. Run it on a clean tree: after a build, the adapter points Wrangler at
+the built worker (`.svelte-kit/cloudflare/worker/index.js`, through
+`.wrangler/deploy/config.json`), and `wrangler types` then adds an extra
+`GlobalProps` interface, so the file differs from the one CI generates.
 
 ## Deployment
 
